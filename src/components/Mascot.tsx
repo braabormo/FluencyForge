@@ -33,17 +33,14 @@ export function Mascot({
       {!subtle && (
         <motion.div
           key={pose}
-          initial={{ scale: 0.88, opacity: 0 }}
+          initial={{ scale: 0.92 }}
           animate={
             animateBounce
-              ? { scale: 1, opacity: 1, y: [0, -10, 0, -5, 0] }
-              : { scale: 1, opacity: 1, y: [0, -4, 0] }
+              ? { scale: [1, 1.06, 1], y: [0, -10, 0, -5, 0] }
+              : { scale: 1, y: 0 }
           }
-          transition={
-            animateBounce
-              ? { duration: 0.75, ease: 'easeOut' }
-              : { duration: 3.4, repeat: Infinity, ease: 'easeInOut' }
-          }
+          transition={{ duration: animateBounce ? 0.7 : 0.22, ease: 'easeOut' }}
+          className={animateBounce ? undefined : 'ff-mascot-float'}
           style={{ width: size, height: size, flexShrink: 0 }}
         >
           <img

@@ -17,6 +17,8 @@ export default defineConfig({
         background_color: '#F5FAFF',
         display: 'standalone',
         orientation: 'portrait-primary',
+        start_url: './',
+        scope: './',
         lang: 'ar',
         dir: 'rtl',
         icons: [
