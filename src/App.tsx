@@ -319,6 +319,27 @@ export function App() {
             <Text size="xs" c="dimmed">
               حفظ محلي فوري + مزامنة Drive
             </Text>
+            <Group justify="center" gap="xs" mt={4}>
+              <a
+                href="./privacy.html"
+                target="_blank"
+                rel="noreferrer"
+                style={{ fontSize: 11, color: '#0284C7', textDecoration: 'none' }}
+              >
+                الخصوصية
+              </a>
+              <Text size="xs" c="dimmed">
+                •
+              </Text>
+              <a
+                href="./terms.html"
+                target="_blank"
+                rel="noreferrer"
+                style={{ fontSize: 11, color: '#0284C7', textDecoration: 'none' }}
+              >
+                الشروط
+              </a>
+            </Group>
           </Box>
         </Stack>
       </AppShell.Navbar>
