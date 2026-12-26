@@ -34,7 +34,8 @@ import {
 } from 'lucide-react';
 import { db, ensureAppInitialized, todayDateKey } from './db/database';
 import type { ErrorEntry, PracticeLog, SentenceCard } from './types';
-import { syncWithGoogleDrive } from './lib/googleDrive';
+import { resolveGoogleClientId, syncWithGoogleDrive } from './lib/googleDrive';
+import { FONT_STACKS } from './theme';
 import { DashboardView, type NavTab } from './components/DashboardView';
 import { PlacementTestView } from './components/PlacementTestView';
 import { MinerView } from './components/MinerView';
@@ -59,6 +60,12 @@ export function App() {
   }, [setColorScheme]);
 
   const settings = useLiveQuery(() => db.settings.get('singleton'), []);
+
+  useEffect(() => {
+    const choice = settings?.fontChoice || 'ibm';
+    const stack = FONT_STACKS[choice] || FONT_STACKS.ibm;
+    document.documentElement.style.setProperty('--ff-font', stack);
+  }, [settings?.fontChoice]);
   const profiles = useLiveQuery(() => db.profiles.toArray(), []) ?? [];
   const activeProfile =
     profiles.find((p) => p.id === settings?.activeProfileId) || profiles[0] || null;
@@ -159,18 +166,19 @@ export function App() {
 
   async function handleQuickSync() {
     if (!settings) return;
-    if (!settings.googleClientId) {
+    const clientId = resolveGoogleClientId(settings.googleClientId);
+    if (!clientId) {
       handleNavigate('settings');
       notifications.show({
         color: 'skyForge',
         title: 'ربط Google Drive',
-        message: 'أضف Google OAuth Client ID في الإعدادات لتفعيل المزامنة السحابية المجانية.',
+        message: 'أضف VITE_GOOGLE_CLIENT_ID في .env أو من الإعدادات لتفعيل الدخول بضغطة زر.',
       });
       return;
     }
     setQuickSyncing(true);
     try {
-      const res = await syncWithGoogleDrive(settings.googleClientId);
+      const res = await syncWithGoogleDrive(clientId);
       await db.settings.update('singleton', { lastDriveSyncAt: res.syncedAt });
       notifications.show({
         color: 'forgeGreen',

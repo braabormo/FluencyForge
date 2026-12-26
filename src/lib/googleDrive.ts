@@ -4,6 +4,13 @@ const GIS_SRC = 'https://accounts.google.com/gsi/client';
 const DRIVE_SCOPE = 'https://www.googleapis.com/auth/drive.appdata';
 const BACKUP_FILENAME = 'fluencyforge_sync_v1.json';
 
+export const APP_BUILT_IN_GOOGLE_CLIENT_ID: string =
+  (import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined)?.trim() || '';
+
+export function resolveGoogleClientId(overrideClientId?: string): string {
+  return APP_BUILT_IN_GOOGLE_CLIENT_ID || (overrideClientId || '').trim();
+}
+
 interface TokenResponse {
   access_token?: string;
   error?: string;

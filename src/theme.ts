@@ -26,6 +26,14 @@ const forgeGreen: MantineColorsTuple = [
   '#14532D',
 ];
 
+export const FONT_STACKS = {
+  ibm: '"IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  rubik: '"Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  tajawal: '"Tajawal", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  readex: '"Readex Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif',
+  system: '-apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, sans-serif',
+} as const;
+
 export const skyForgeTheme = createTheme({
   primaryColor: 'skyForge',
   primaryShade: { light: 5, dark: 5 },
@@ -33,10 +41,10 @@ export const skyForgeTheme = createTheme({
     skyForge,
     forgeGreen,
   },
-  fontFamily: '"Cairo", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif',
+  fontFamily: 'var(--ff-font, "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif)',
   headings: {
-    fontFamily: '"Cairo", "Plus Jakarta Sans", sans-serif',
-    fontWeight: '800',
+    fontFamily: 'var(--ff-font, "IBM Plex Sans Arabic", -apple-system, BlinkMacSystemFont, sans-serif)',
+    fontWeight: '700',
   },
   defaultRadius: 'lg',
   components: {

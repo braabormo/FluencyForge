@@ -268,6 +268,8 @@ export interface PronunciationFeedback {
   encouragementAr: string;
 }
 
+export type AppFontChoice = 'ibm' | 'rubik' | 'tajawal' | 'readex' | 'system';
+
 export interface AppSettings {
   id: 'singleton';
   activeProfileId: string | null;
@@ -275,6 +277,7 @@ export interface AppSettings {
   googleClientId: string;
   uiLanguage: 'ar' | 'en';
   colorScheme: 'light' | 'dark';
+  fontChoice?: AppFontChoice;
   soundEffects: boolean;
   subtleMascot: boolean;
   lastDriveSyncAt: number | null;

@@ -4,10 +4,12 @@ import {
   Badge,
   Button,
   Card,
+  Collapse,
   Divider,
   FileButton,
   Group,
   PasswordInput,
+  SegmentedControl,
   Select,
   SimpleGrid,
   Stack,
@@ -27,7 +29,7 @@ import {
   Sparkles,
   Upload,
 } from 'lucide-react';
-import type { AppSettings, LanguageProfile } from '../types';
+import type { AppFontChoice, AppSettings, LanguageProfile } from '../types';
 import {
   buildDefault12WeekPlan,
   db,
@@ -37,7 +39,12 @@ import {
   uid,
 } from '../db/database';
 import { testGeminiConnection } from '../lib/gemini';
-import { syncWithGoogleDrive } from '../lib/googleDrive';
+import {
+  APP_BUILT_IN_GOOGLE_CLIENT_ID,
+  resolveGoogleClientId,
+  syncWithGoogleDrive,
+} from '../lib/googleDrive';
+import { FONT_STACKS } from '../theme';
 
 interface SettingsViewProps {
   settings: AppSettings;
@@ -59,6 +66,7 @@ export function SettingsView({
   const [googleClientId, setGoogleClientId] = useState(settings.googleClientId);
   const [testingKey, setTestingKey] = useState(false);
   const [syncingDrive, setSyncingDrive] = useState(false);
+  const [showDevDrive, setShowDevDrive] = useState(!APP_BUILT_IN_GOOGLE_CLIENT_ID);
 
   // Add new language profile
   const [newLangName, setNewLangName] = useState('');
@@ -100,19 +108,22 @@ export function SettingsView({
   async function handleSyncDrive() {
     setSyncingDrive(true);
     try {
-      await db.settings.update('singleton', { googleClientId: googleClientId.trim() });
-      const res = await syncWithGoogleDrive(googleClientId);
+      if (!APP_BUILT_IN_GOOGLE_CLIENT_ID) {
+        await db.settings.update('singleton', { googleClientId: googleClientId.trim() });
+      }
+      const resolvedId = resolveGoogleClientId(googleClientId);
+      const res = await syncWithGoogleDrive(resolvedId);
       await db.settings.update('singleton', { lastDriveSyncAt: res.syncedAt });
       notifications.show({
         color: 'forgeGreen',
         title: 'تمت المزامنة مع Google Drive بنجاح! ☁️',
-        message: `تم دمج ${res.mergedCards} بطاقة و ${res.mergedProfiles} ملف لغة.`,
+        message: `تم دمج ${res.mergedCards} بطاقة و ${res.mergedProfiles} ملف لغة داخل حسابك.`,
       });
     } catch (e) {
       notifications.show({
         color: 'red',
         title: 'تعذّرت مزامنة Google Drive',
-        message: e instanceof Error ? e.message : 'تأكد من إعداد OAuth Client ID.',
+        message: e instanceof Error ? e.message : 'تأكد من إعداد OAuth Client ID للتطبيق.',
       });
     } finally {
       setSyncingDrive(false);
@@ -248,21 +259,40 @@ export function SettingsView({
             )}
           </Group>
 
-          <Alert color="skyForge" radius="lg" title="كيف تربط Google Drive مجاناً (مرة واحدة في دقيقتين)؟">
-            <Text size="xs" style={{ lineHeight: 1.7 }}>
-              1. افتح Google Cloud Console وأنشئ مشروعاً مجانياً وفعّل <strong>Google Drive API</strong>.<br />
-              2. من <strong>Credentials</strong> أنشئ <strong>OAuth Client ID (Web application)</strong> وأضف رابط التطبيق (مثلاً <code>http://localhost:5173</code> أو رابط GitHub Pages) في <strong>Authorized JavaScript origins</strong>.<br />
-              3. الصق الـ Client ID هنا؛ يحفظ التطبيق تقدمك في مجلد <code>appDataFolder</code> الخاص بالتطبيق فقط دون الوصول لأي ملفات أخرى في حسابك!
+          {APP_BUILT_IN_GOOGLE_CLIENT_ID ? (
+            <Text size="xs" c="dimmed">
+              سجّل الدخول بحسابك في Google بضغطة زر واحدة لحفظ تقدمك ومزامنته تلقائياً بين الكمبيوتر
+              والجوال داخل مساحتك الخاصة في Drive (بشكل خاص وآمن دون الوصول لملفاتك الأخرى).
             </Text>
-          </Alert>
-
-          <TextInput
-            label="Google OAuth Client ID"
-            placeholder="1234567890-xxxx.apps.googleusercontent.com"
-            dir="ltr"
-            value={googleClientId}
-            onChange={(e) => setGoogleClientId(e.currentTarget.value)}
-          />
+          ) : (
+            <>
+              <Button
+                variant="subtle"
+                size="xs"
+                px={0}
+                onClick={() => setShowDevDrive((v) => !v)}
+              >
+                {showDevDrive ? 'إخفاء إعداد المطور (Client ID)' : 'إظهار إعداد المطور (Client ID)'}
+              </Button>
+              <Collapse in={showDevDrive}>
+                <Stack gap="sm">
+                  <Alert color="skyForge" radius="lg" title="إعداد مرة واحدة لصاحب التطبيق فقط (وليس للمستخدمين)">
+                    <Text size="xs" style={{ lineHeight: 1.7 }}>
+                      عند نشر التطبيق للآخرين، ضع <code>VITE_GOOGLE_CLIENT_ID</code> في ملف <code>.env</code> مرة واحدة فقط؛
+                      وسيرى كل مستخدم زر <strong>&quot;تسجيل الدخول بحساب Google&quot;</strong> فقط ويُحفظ تقدمه في Drive الخاص به تلقائياً!
+                    </Text>
+                  </Alert>
+                  <TextInput
+                    label="Google OAuth Client ID (للتجربة المحلية)"
+                    placeholder="1234567890-xxxx.apps.googleusercontent.com"
+                    dir="ltr"
+                    value={googleClientId}
+                    onChange={(e) => setGoogleClientId(e.currentTarget.value)}
+                  />
+                </Stack>
+              </Collapse>
+            </>
+          )}
 
           <Group wrap="wrap">
             <Button
@@ -271,7 +301,7 @@ export function SettingsView({
               leftSection={<Cloud size={16} />}
               onClick={handleSyncDrive}
             >
-              مزامنة مع Google Drive الآن
+              {settings.lastDriveSyncAt ? 'مزامنة مع Google Drive الآن' : 'تسجيل الدخول بـ Google وحفظ التقدم'}
             </Button>
             <Button
               variant="light"
@@ -354,7 +384,30 @@ export function SettingsView({
       {/* Visual & UX Preferences */}
       <Card p="lg">
         <Stack gap="md">
-          <Title order={4}>تفضيلات الواجهة والتجربة</Title>
+          <Title order={4}>تفضيلات الخط والواجهة</Title>
+
+          <div>
+            <Text size="sm" fw={700} mb={6}>
+              نوع الخط (يتغيّر فوراً للمعاينة)
+            </Text>
+            <SegmentedControl
+              fullWidth
+              color="skyForge"
+              value={settings.fontChoice || 'ibm'}
+              onChange={(v) => {
+                const choice = v as AppFontChoice;
+                document.documentElement.style.setProperty('--ff-font', FONT_STACKS[choice]);
+                db.settings.update('singleton', { fontChoice: choice });
+              }}
+              data={[
+                { value: 'ibm', label: 'IBM Plex (افتراضي)' },
+                { value: 'rubik', label: 'Rubik (مرح)' },
+                { value: 'tajawal', label: 'Tajawal (ناعم)' },
+                { value: 'readex', label: 'Readex Pro' },
+                { value: 'system', label: 'خط النظام' },
+              ]}
+            />
+          </div>
 
           <Switch
             label="الوضع الداكن (Dark Mode — Sky Forge Night)"
