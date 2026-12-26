@@ -1,0 +1,105 @@
+:root {
+  --ff-sky: #0EA5E9;
+  --ff-sky-shadow: #0284C7;
+  --ff-green: #22C55E;
+  --ff-green-shadow: #16A34A;
+  --ff-amber: #F59E0B;
+  --ff-amber-shadow: #D97706;
+  --ff-indigo: #6366F1;
+  --ff-indigo-shadow: #4F46E5;
+  --ff-bg-light: #F5FAFF;
+  --ff-bg-dark: #0B1524;
+  --ff-card-dark: #112036;
+  --ff-border-light: #D7E8F7;
+  --ff-border-dark: #1E3554;
+}
+
+body {
+  margin: 0;
+  font-family: "Cairo", "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  background-color: var(--ff-bg-light);
+  -webkit-font-smoothing: antialiased;
+}
+
+[data-mantine-color-scheme="dark"] body {
+  background-color: var(--ff-bg-dark);
+}
+
+[data-mantine-color-scheme="dark"] .mantine-Card-root,
+[data-mantine-color-scheme="dark"] .mantine-Paper-root,
+[data-mantine-color-scheme="dark"] .mantine-AppShell-navbar,
+[data-mantine-color-scheme="dark"] .mantine-AppShell-header {
+  background-color: var(--ff-card-dark);
+  border-color: var(--ff-border-dark);
+}
+
+[data-mantine-color-scheme="light"] .mantine-Card-root,
+[data-mantine-color-scheme="light"] .mantine-AppShell-navbar,
+[data-mantine-color-scheme="light"] .mantine-AppShell-header {
+  border-color: var(--ff-border-light);
+}
+
+/* Duolingo-inspired tactile 3D button utility */
+.duo-btn {
+  transition: transform 80ms ease, box-shadow 80ms ease, filter 120ms ease !important;
+  border-bottom: 4px solid rgba(0, 0, 0, 0.2) !important;
+}
+
+.duo-btn:hover:not(:disabled) {
+  filter: brightness(1.04);
+}
+
+.duo-btn:active:not(:disabled) {
+  transform: translateY(3px);
+  border-bottom-width: 1px !important;
+}
+
+.duo-primary {
+  background-color: var(--ff-sky) !important;
+  border-bottom-color: var(--ff-sky-shadow) !important;
+  color: #ffffff !important;
+}
+
+.duo-success {
+  background-color: var(--ff-green) !important;
+  border-bottom-color: var(--ff-green-shadow) !important;
+  color: #ffffff !important;
+}
+
+.duo-amber {
+  background-color: var(--ff-amber) !important;
+  border-bottom-color: var(--ff-amber-shadow) !important;
+  color: #ffffff !important;
+}
+
+.duo-indigo {
+  background-color: var(--ff-indigo) !important;
+  border-bottom-color: var(--ff-indigo-shadow) !important;
+  color: #ffffff !important;
+}
+
+/* Equalizer waveform animation */
+@keyframes ffWave {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.ff-wave-bar {
+  width: 5px;
+  border-radius: 999px;
+  background-color: var(--ff-sky);
+  transform-origin: center;
+}
+
+.ff-playing .ff-wave-bar {
+  animation: ffWave 0.65s ease-in-out infinite;
+}
+
+.ff-sentence-box {
+  font-family: "Plus Jakarta Sans", "Cairo", sans-serif;
+  line-height: 1.65;
+}
