@@ -16,11 +16,12 @@ npm install
 npm run dev
 ```
 
-## البناء للإنتاج والنشر المجاني (\$0)
+## البناء للإنتاج والنشر المباشر من الفرع (GitHub Pages — `main /docs`)
 ```bash
 npm run build
 ```
-ارفع مجلد `dist/` على **GitHub Pages** أو **Cloudflare Pages** أو **Vercel** مجاناً، ثم افتح الرابط من جوالك واضغط **"إضافة للشاشة الرئيسية"** لاستخدامه كتطبيق PWA كامل!
+يولّد الأمر النسخة الجاهزة داخل مجلد `docs/`. بعد عمل `git push` اختر في إعدادات GitHub Pages:
+**Source:** `Deploy from a branch` ← **Branch:** `main` ← المجلد **`/docs`** ← **Save**.
 
 ## الوثائق المرجعية
 - [PLAN.md](./PLAN.md) — الخطة العلمية (12 أسبوعاً) وخطة التنفيذ.
